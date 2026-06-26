@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dự đoán WC 2026</title>
+  <style>
+    :root {
+      --ink: #17212b;
+      --muted: #687381;
+      --line: #d7dee8;
+      --panel: #ffffff;
+      --bg: #edf1f5;
+      --soft: #f4f7fa;
+      --green: #15775b;
+      --red: #b73d3d;
+      --gold: #a87512;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    header {
+      background: #102033;
+      color: white;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: 22px; letter-spacing: 0; }
+    main {
+      width: min(1180px, calc(100% - 28px));
+      margin: 18px auto 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    section, article {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    form {
+      padding: 18px;
+      display: grid;
+      gap: 15px;
+    }
+    label {
+      display: grid;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334253;
+    }
+    select, input {
+      height: 42px;
+      width: 100%;
+      border: 1px solid #cbd4df;
+      border-radius: 6px;
+      padding: 0 11px;
+      font: inherit;
+      background: white;
+      color: var(--ink);
+    }
+    button {
+      height: 44px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--green);
+      color: white;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    button:disabled { opacity: .7; cursor: wait; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .muted { color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+    /* Matchup Cards styles */
+    .matchup-section {
+      width: 100%;
+    }
+    .matchup-container {
+      display: grid;
+      grid-template-columns: 1fr 140px 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .matchup-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 28px 24px 20px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .matchup-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+    }
+    .slot-badge {
+      position: absolute;
+      top: -10px;
+      right: 20px;
+      font-size: 10px;
+      font-weight: 800;
+      color: white;
+      padding: 4px 10px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .slot-home {
+      background: var(--gold);
+    }
+    .slot-away {
+      background: #1e40af;
+    }
+    .selector-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+    .flag-circle {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 4px solid var(--line);
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.08), 0 4px 10px rgba(0,0,0,0.05);
+      margin-bottom: 14px;
+      background: var(--soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .flag-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .team-select {
+      display: block;
+      width: 100%;
+      max-width: 260px;
+      margin-bottom: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--ink);
+      text-align: center;
+      text-align-last: center;
+      cursor: pointer;
+      outline: none;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+    .team-select:hover, .team-select:focus {
+      background-color: var(--soft);
+      border-color: var(--line);
+    }
+    .formation-container {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .formation-container input {
+      width: 80px;
+      height: 30px;
+      text-align: center;
+      font-weight: 700;
+      border: 1px solid #cbd4df;
+      border-radius: 6px;
+      background: white;
+      padding: 0 5px;
+    }
+    .team-card-stats {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--soft);
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+    .team-card-stats strong {
+      color: var(--ink);
+    }
+    .matchup-vs-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+    .vs-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: white;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 8px rgba(168, 117, 18, 0.3);
+    }
+    .matchup-vs-column button {
+      width: 100%;
+      max-width: 120px;
+      height: 40px;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 4px 10px rgba(21, 119, 91, 0.2);
+      transition: all 0.2s;
+    }
+    .matchup-vs-column button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 12px rgba(21, 119, 91, 0.3);
+    }
+    .results { display: grid; gap: 14px; }
+    .final {
+      padding: 20px;
+      border-left: 5px solid var(--green);
+      display: grid;
+      gap: 15px;
+    }
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 12px;
+    }
+    .badge {
+      min-height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e7f4ef;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    article { padding: 16px; display: grid; gap: 13px; }
+    .bars { display: grid; gap: 9px; }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 92px 1fr 54px;
+      gap: 10px;
+      align-items: center;
+      font-size: 13px;
+    }
+    .track {
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--soft);
+    }
+    .fill { height: 100%; border-radius: inherit; }
+    .home { background: var(--green); }
+    .draw { background: var(--gold); }
+    .away { background: var(--red); }
+    .features {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .metric {
+      background: var(--soft);
+      border-radius: 6px;
+      padding: 11px;
+      min-height: 68px;
+    }
+    .metric span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+    .metric strong { font-size: 16px; }
+    .error {
+      display: none;
+      padding: 12px 18px 0;
+      color: var(--red);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+    @media (max-width: 860px) {
+      .cards, .features { grid-template-columns: 1fr; }
+      header { flex-direction: column; align-items: flex-start; }
+      .matchup-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .matchup-vs-column {
+        flex-direction: row;
+        justify-content: center;
+        gap: 20px;
+      }
+      .matchup-vs-column button {
+        width: 120px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Dự đoán kết quả WC 2026</h1>
+    <div class="muted">Orange NB + Orange GB + final decision</div>
+  </header>
+
+  <main>
+    <section class="matchup-section">
+      <div id="error" class="error"></div>
+      <form id="form">
+        <div class="matchup-container">
+          <!-- Home Card -->
+          <div class="matchup-card home-card">
+            <span class="slot-badge slot-home">SLOT ĐỘI NHÀ</span>
+            <span class="selector-label">👈 BẤM ĐỂ CHỌN QUỐC GIA</span>
+            <div class="flag-circle">
+              <img id="homeFlag" src="" alt="Cờ Đội chủ nhà">
+            </div>
+            <select id="homeTeam" class="team-select" required></select>
+            <div class="formation-container">
+              <span>Sơ đồ:</span>
+              <input id="homeFormation" value="4-2-3-1" required>
+            </div>
+            <div id="homeStats" class="team-card-stats">Đang tải...</div>
+          </div>
+
+          <!-- VS Column -->
+          <div class="matchup-vs-column">
+            <div class="vs-circle">VS</div>
+            <button id="submitBtn" type="submit">Dự đoán</button>
+          </div>
+
+          <!-- Away Card -->
+          <div class="matchup-card away-card">
+            <span class="slot-badge slot-away">SLOT ĐỘI KHÁCH</span>
+            <span class="selector-label">BẤM ĐỂ CHỌN QUỐC GIA 👉</span>
+            <div class="flag-circle">
+              <img id="awayFlag" src="" alt="Cờ Đội khách">
+            </div>
+            <select id="awayTeam" class="team-select" required></select>
+            <div class="formation-container">
+              <span>Sơ đồ:</span>
+              <input id="awayFormation" value="4-3-3" required>
+            </div>
+            <div id="awayStats" class="team-card-stats">Đang tải...</div>
+          </div>
+        </div>
+        <p class="muted" style="text-align: center; margin-top: 12px;">
+          Ví dụ hợp lệ: 4-3-3, 4-2-3-1, 3-4-2-1, 5-3-2. Tổng cầu thủ ngoài thủ môn phải bằng 10.
+        </p>
+      </form>
+    </section>
+
+    <div class="results">
+      <section class="final">
+        <div class="title-row">
+          <div>
+            <h2 id="finalTitle">Đang nạp model...</h2>
+            <p id="matchLine" class="muted">Server Python sẽ chạy model Orange thật.</p>
+          </div>
+          <span id="finalBadge" class="badge">Final</span>
+        </div>
+        <div id="finalBars" class="bars"></div>
+        <p id="reason" class="muted"></p>
+      </section>
+
+      <div class="cards">
+        <article>
+          <div class="title-row">
+            <h3>NB</h3>
+            <span id="nbBadge" class="badge">-</span>
+          </div>
+          <div id="nbBars" class="bars"></div>
+        </article>
+        <article>
+          <div class="title-row">
+            <h3>GB</h3>
+            <span id="gbBadge" class="badge">-</span>
+          </div>
+          <div id="gbBars" class="bars"></div>
+        </article>
+      </div>
+
+      <section id="features" class="features"></section>
+    </div>
+  </main>
+
+  <script>
+    const labels = {"1": "Chủ thắng", "0": "Hòa", "-1": "Khách thắng"};
+    const fullLabels = {"1": "Chủ nhà thắng", "0": "Hòa", "-1": "Khách thắng"};
+    const order = ["1", "0", "-1"];
+    const colorClass = {"1": "home", "0": "draw", "-1": "away"};
+
+    // Flag mapping ISO codes (ISO 2 letter codes) for flagcdn
+    const flagCodes = {
+      "Algeria": "dz",
+      "Argentina": "ar",
+      "Australia": "au",
+      "Austria": "at",
+      "Belgium": "be",
+      "Bosnia & Herz.": "ba",
+      "Brazil": "br",
+      "Cabo Verde": "cv",
+      "Canada": "ca",
+      "Colombia": "co",
+      "Congo DR": "cd",
+      "Croatia": "hr",
+      "Curaçao": "cw",
+      "Czechia": "cz",
+      "Côte d'Ivoire": "ci",
+      "Ecuador": "ec",
+      "Egypt": "eg",
+      "England": "gb-eng",
+      "France": "fr",
+      "Germany": "de",
+      "Ghana": "gh",
+      "Haiti": "ht",
+      "IR Iran": "ir",
+      "Iraq": "iq",
+      "Japan": "jp",
+      "Jordan": "jo",
+      "Korea Republic": "kr",
+      "Mexico": "mx",
+      "Morocco": "ma",
+      "Netherlands": "nl",
+      "New Zealand": "nz",
+      "Norway": "no",
+      "Panama": "pa",
+      "Paraguay": "py",
+      "Portugal": "pt",
+      "Qatar": "qa",
+      "Saudi Arabia": "sa",
+      "Scotland": "gb-sct",
+      "Senegal": "sn",
+      "South Africa": "za",
+      "Spain": "es",
+      "Sweden": "se",
+      "Switzerland": "ch",
+      "Tunisia": "tn",
+      "Türkiye": "tr",
+      "United States": "us",
+      "Uruguay": "uy",
+      "Uzbekistan": "uz"
+    };
+
+    let teamDetails = {};
+
+    const form = document.getElementById("form");
+    const homeTeam = document.getElementById("homeTeam");
+    const awayTeam = document.getElementById("awayTeam");
+    const homeFormation = document.getElementById("homeFormation");
+    const awayFormation = document.getElementById("awayFormation");
+    const submitBtn = document.getElementById("submitBtn");
+    const errorBox = document.getElementById("error");
+    const homeFlag = document.getElementById("homeFlag");
+    const awayFlag = document.getElementById("awayFlag");
+
+    function percent(value) {
+      return `${(Number(value || 0) * 100).toFixed(1)}%`;
+    }
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.style.display = "block";
+    }
+
+    function clearError() {
+      errorBox.textContent = "";
+      errorBox.style.display = "none";
+    }
+
+    function drawBars(id, probs) {
+      document.getElementById(id).innerHTML = order.map(key => `
+        <div class="bar-row">
+          <span>${labels[key]}</span>
+          <div class="track"><div class="fill ${colorClass[key]}" style="width:${percent(probs[key])}"></div></div>
+          <strong>${percent(probs[key])}</strong>
+        </div>
+      `).join("");
+    }
+
+    function drawFeatures(features) {
+      const names = {
+        Home_Elo_Prev: "Elo chủ",
+        Away_Elo_Prev: "Elo khách",
+        Elo_Diff_Prev: "Chênh Elo",
+        Home_Defenders_Prev: "HV chủ",
+        Away_Defenders_Prev: "HV khách",
+        Home_Attacking_Mids_Prev: "Hộ công chủ",
+        Away_Attacking_Mids_Prev: "Hộ công khách",
+        Home_Forwards_Prev: "Tiền đạo chủ",
+        Away_Forwards_Prev: "Tiền đạo khách"
+      };
+      document.getElementById("features").innerHTML = Object.entries(features).map(([key, value]) =>
+        `<div class="metric"><span>${names[key] || key}</span><strong>${Number(value).toFixed(2)}</strong></div>`
+      ).join("");
+    }
+
+    function updateTeamStats() {
+      const homeVal = homeTeam.value;
+      const awayVal = awayTeam.value;
+
+      if (teamDetails && teamDetails[homeVal]) {
+        const homeData = teamDetails[homeVal];
+        document.getElementById("homeStats").innerHTML = `Elo: <strong>${homeData.Elo.toFixed(1)}</strong> • Cohesion: <strong>${homeData.Cohesion.toFixed(2)}</strong>`;
+      } else {
+        document.getElementById("homeStats").innerHTML = "Elo: --";
+      }
+
+      if (teamDetails && teamDetails[awayVal]) {
+        const awayData = teamDetails[awayVal];
+        document.getElementById("awayStats").innerHTML = `Elo: <strong>${awayData.Elo.toFixed(1)}</strong> • Cohesion: <strong>${awayData.Cohesion.toFixed(2)}</strong>`;
+      } else {
+        document.getElementById("awayStats").innerHTML = "Elo: --";
+      }
+
+      if (flagCodes[homeVal]) {
+        homeFlag.src = `https://flagcdn.com/w160/${flagCodes[homeVal]}.png`;
+        homeFlag.style.display = "block";
+      } else {
+        homeFlag.style.display = "none";
+      }
+
+      if (flagCodes[awayVal]) {
+        awayFlag.src = `https://flagcdn.com/w160/${flagCodes[awayVal]}.png`;
+        awayFlag.style.display = "block";
+      } else {
+        awayFlag.style.display = "none";
+      }
+    }
+
+    async function loadMeta() {
+      const res = await fetch("/api/meta");
+      const meta = await res.json();
+      if (!res.ok) throw new Error(meta.error || "Không nạp được danh sách đội.");
+      teamDetails = meta.details || {};
+      const options = meta.teams.map(name => `<option value="${name}">${name}</option>`).join("");
+      homeTeam.innerHTML = options;
+      awayTeam.innerHTML = options;
+      homeTeam.value = meta.teams.includes("Argentina") ? "Argentina" : meta.teams[0];
+      awayTeam.value = meta.teams.includes("France") ? "France" : meta.teams[1];
+      updateTeamStats();
+    }
+
+    async function predict(event) {
+      event.preventDefault();
+      clearError();
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Đang chạy...";
+      try {
+        const payload = {
+          home_team: homeTeam.value,
+          away_team: awayTeam.value,
+          home_formation: homeFormation.value,
+          away_formation: awayFormation.value
+        };
+        const res = await fetch("/api/predict", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Không dự đoán được.");
+
+        document.getElementById("finalTitle").textContent = data.final_decision.prediction_text || fullLabels[data.final_decision.prediction];
+        document.getElementById("finalBadge").textContent = labels[data.final_decision.prediction];
+        document.getElementById("matchLine").textContent = `${data.match.home_team} (${data.match.home_formation}) vs ${data.match.away_team} (${data.match.away_formation})`;
+        document.getElementById("reason").textContent = `Lý do tổng hợp: ${data.final_decision.reason}`;
+        document.getElementById("nbBadge").textContent = labels[data.naive_bayes.prediction];
+        document.getElementById("gbBadge").textContent = labels[data.gradient_boosting.prediction];
+        drawBars("nbBars", data.naive_bayes.probabilities);
+        drawBars("gbBars", data.gradient_boosting.probabilities);
+        drawBars("finalBars", data.final_decision.probabilities);
+        drawFeatures(data.features);
+      } catch (error) {
+        showError(error.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Dự đoán";
+      }
+    }
+
+    homeTeam.addEventListener("change", updateTeamStats);
+    awayTeam.addEventListener("change", updateTeamStats);
+
+    form.addEventListener("submit", predict);
+    loadMeta()
+      .then(() => form.requestSubmit())
+      .catch(error => {
+        document.getElementById("finalTitle").textContent = "Chưa kết nối API";
+        showError(error.message);
+      });
+  </script>
+</body>
+</html>
